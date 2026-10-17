@@ -11,6 +11,7 @@ import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 import { authLimiter } from "./middlewares/rateLimiter.js";
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 8080;
 
 // Connect to MongoDB
@@ -21,8 +22,15 @@ startCleanupCron();
 
 // Security middleware
 app.use(helmet());
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((o) => o.trim());
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: (origin, cb) => {
+        if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+        cb(new Error("Not allowed by CORS"));
+    },
     credentials: true
 }));
 

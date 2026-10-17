@@ -1,11 +1,19 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   backend:
     build: ./backend
     container_name: sqlagent-backend
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     env_file: ./backend/.env
     restart: always
+    mem_limit: 400m
+    logging: *logging
 
   frontend:
     build:
@@ -13,11 +21,13 @@ services:
       args:
         REACT_APP_API_URL: https://api.sql-agent.dev
     container_name: sqlagent-frontend
-    ports:
-      - "3000:80"
+    expose:
+      - "80"
     depends_on:
       - backend
     restart: always
+    mem_limit: 64m
+    logging: *logging
 
   nginx:
     image: nginx:alpine
@@ -33,3 +43,4 @@ services:
       - frontend
       - backend
     restart: always
+    logging: *logging
